@@ -1,0 +1,36 @@
+name: Update permits
+on:
+  schedule:
+    - cron: "0 * * * *"    # every hour - change for more/less frequent updates
+  workflow_dispatch: {}     # allows manual "Run workflow" button
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm install playwright && npx playwright install chromium --with-deps
+      - run: node scraper.mjs
+        env:
+          PORTAL_USERNAME: ${{ secrets.PORTAL_USERNAME }}
+          PORTAL_PASSWORD: ${{ secrets.PORTAL_PASSWORD }}
+      - run: |
+          git config user.name "permit-bot"
+          git config user.email "actions@github.com"
+          git add data.json
+          git diff --cached --quiet || git commit -m "Update permit data"
+          git push
+  deploy:
+    needs: scrape
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v4
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: "." }
+      - uses: actions/deploy-pages@v4
