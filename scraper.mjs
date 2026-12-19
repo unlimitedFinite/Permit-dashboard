@@ -55,15 +55,14 @@ try {
     await page.waitForLoadState("networkidle");
 
     // Open "My permits"
-    await page.click('text=My permits');
-    await page.waitForLoadState("networkidle");
-  } catch (e) {
-    console.error("Navigation failed:", e.message);
-  } finally {
-    // Always saved, whatever happened: appears as run artifacts in the Actions tab
-    fs.writeFileSync("debug-page.txt", await page.evaluate(() => document.body.innerText));
-    await page.screenshot({ path: "debug-page.png", fullPage: true });
-  }
+    // after login, on the account home page
+    await page.click('a:has(h1:text("My permits"))');
+    // or, simpler if the text is unique:
+    // await page.click('text=My permits');
+    
+    // Angular renders asynchronously, so wait for actual permit content,
+    // not just a load event
+    await page.waitForSelector('.permit-list, table, [ng-repeat]', { timeout: 20000 });
 
   const text = await page.evaluate(() => document.body.innerText);
   const permits = parsePermitsText(text);
