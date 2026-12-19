@@ -16,6 +16,8 @@
   .plate { display: inline-block; font-family: ui-monospace, monospace; font-weight: 700;
            background: #1e3a8a; color: #fff; border-radius: 6px; padding: 6px 10px; margin: 3px 6px 3px 0; letter-spacing: 1px; }
   .badge { display: inline-block; font-size: 0.72rem; font-weight: 600; border-radius: 999px; padding: 3px 10px; background: #dcfce7; color: #15803d; }
+  .updated { display: inline-block; font-size: 0.9rem; font-weight: 700; color: #1e3a8a;
+             background: #dbeafe; border-radius: 999px; padding: 6px 14px; margin: 0 0 16px; }
 </style>
 </head>
 <body>
@@ -31,9 +33,9 @@ fetch("data.json").then(r => r.json()).then(({ updatedAt, permits }) => {
   const plates = [...new Set(active.flatMap(p => p.vehicles))].sort();
   let html = `<h1>Active Vehicles</h1>
     <p class="sub">Newcastle City Centre permits &middot; auto-updated</p>
+    <p class="updated">Last updated: ${fmt(updatedAt)}</p>
     <div class="card"><h2>Currently active (${plates.length})</h2>
-      <div>${plates.map(v => `<span class="plate">${v}</span>`).join("")}</div>
-      <p class="meta" style="margin-top:8px">Last checked ${fmt(updatedAt)}</p></div>`;
+      <div>${plates.map(v => `<span class="plate">${v}</span>`).join("")}</div></div>`;
   for (const p of active) html += `<div class="card">
     <h2>${p.permitType} <span class="badge">Active</span></h2>
     <p class="meta">Permit ${p.permitNumber} &middot; ${p.location} &middot; valid until ${p.validUntil}</p>
