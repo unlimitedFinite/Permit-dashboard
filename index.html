@@ -33,7 +33,8 @@ const vehicleDetails = v => Object.entries(v)
   .map(([k, val]) => `${k}: ${val}`)
   .join(" · ");
 
-fetch("data.json").then(r => r.json()).then(({ updatedAt, permits }) => {
+// Cache-busting: Pages sends max-age=600, which can serve stale data after an update
+fetch("data.json?t=" + Date.now()).then(r => r.json()).then(({ updatedAt, permits }) => {
   const active = permits.filter(p => dmy(p.validUntil) >= today);
   const plates = [...new Set(active.flatMap(p => p.vehicles.map(v => v.Registration)))].sort();
   let html = `<h1>Active Vehicles</h1>
