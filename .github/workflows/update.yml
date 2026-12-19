@@ -37,7 +37,12 @@ jobs:
     needs: scrape
     runs-on: ubuntu-latest
     steps:
+      # Check out the latest main: the scrape job commits data.json to main
+      # during this run, but the default checkout uses the triggering SHA,
+      # which predates that commit and would deploy without data.json
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/configure-pages@v4
       - uses: actions/upload-pages-artifact@v3
         with: { path: "." }
