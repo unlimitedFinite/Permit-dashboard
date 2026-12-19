@@ -13,18 +13,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: 20 }
+        with:
+          node-version: 20
       - run: npm install playwright && npx playwright install chromium --with-deps
       - run: node scraper.mjs
         env:
           PORTAL_USERNAME: ${{ secrets.PORTAL_USERNAME }}
           PORTAL_PASSWORD: ${{ secrets.PORTAL_PASSWORD }}
-       - name: Upload debug page
-          if: always()
-          uses: actions/upload-artifact@v4
-          with:
-            name: debug-page
-            path: debug-page.txt
+      - name: Upload debug page
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-page
+          path: debug-page.txt
       - run: |
           git config user.name "permit-bot"
           git config user.email "actions@github.com"
