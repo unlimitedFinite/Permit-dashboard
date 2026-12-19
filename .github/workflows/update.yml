@@ -1,7 +1,8 @@
 name: Update permits
 on:
   schedule:
-    - cron: "0 * * * *"    # every hour - change for more/less frequent updates
+    - cron: "0 7-18 * * *"   # hourly 07:00-18:59 UTC: covers 08:00-18:00 UK all year
+                             # (GMT adds a 07:00 run, BST adds an 18:00 UTC = 19:00 UK run)
   workflow_dispatch: {}     # allows manual "Run workflow" button
 permissions:
   contents: write
