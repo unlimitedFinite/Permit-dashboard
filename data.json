@@ -1,0 +1,27 @@
+{
+  "updatedAt": "2026-12-19T22:46:24.491Z",
+  "permits": [
+    {
+      "permitNumber": "NUONPC1739",
+      "permitType": "Business City Centre - Pay by Card",
+      "location": "City Centre Area",
+      "applicationDate": "09/05/2026",
+      "validUntil": "08/05/2027",
+      "status": "Valid until 08/05/2027",
+      "vehicles": [
+        "NA73VTX"
+      ]
+    },
+    {
+      "permitNumber": "NUONPC1671",
+      "permitType": "Business City Centre - Pay by Card",
+      "location": "City Centre Area",
+      "applicationDate": "16/04/2026",
+      "validUntil": "15/04/2027",
+      "status": "Valid until 15/04/2027",
+      "vehicles": [
+        "NG17HKN"
+      ]
+    }
+  ]
+}
