@@ -38,13 +38,13 @@ fetch("data.json?t=" + Date.now()).then(r => r.json()).then(({ updatedAt, permit
   const active = permits.filter(p => dmy(p.validUntil) >= today);
   const plates = [...new Set(active.flatMap(p => p.vehicles.map(v => v.Registration)))].sort();
   let html = `<h1>Active Vehicles</h1>
-    <p class="sub">Newcastle City Centre permits &middot; auto-updated</p>
+    <p class="sub">Portofino parking permits &middot; auto-updated every hour from 8am to 6pm</p>
     <div class="card"><h2>Currently active (${plates.length})</h2>
       <div>${plates.map(v => `<span class="plate">${v}</span>`).join("")}</div>
-      <p class="meta" style="margin-top:8px">Last checked ${fmt(updatedAt)}</p></div>`;
+      <p class="meta" style="margin-top:8px"><strong>Last checked ${fmt(updatedAt)}</strong></p></div>`;
   for (const p of active) html += `<div class="card">
-    <h2>${p.permitType} <span class="badge">Active</span></h2>
-    <p class="meta">Permit ${p.permitNumber} &middot; ${p.location} &middot; valid until ${p.validUntil}</p>
+    <h2>Permit ${p.permitNumber} <span class="badge">Active</span></h2>
+    <p class="meta">${p.location} &middot; valid until ${p.validUntil}</p>
     ${p.vehicles.map(v => `<div class="vehicle"><span class="plate">${v.Registration}</span>${vehicleDetails(v) ? `<p class="meta">${vehicleDetails(v)}</p>` : ""}</div>`).join("")}</div>`;
   if (!active.length) html += `<div class="card"><p class="meta">No active permits right now.</p></div>`;
   document.getElementById("app").innerHTML = html;
