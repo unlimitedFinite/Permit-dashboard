@@ -26,12 +26,22 @@ const MY_PERMITS_TILE = 'a[ng-click*="/MyPermits"]';
 // Note: regexes in evaluate/waitForFunction are inlined because those run in the page.
 const networkErrors = [];
 
-// Registrations of the vehicles marked Active on a permit page
+// Details of the vehicles marked Active on a permit page: every visible data
+// cell (registration, colour, make, model, ...) except "N/A" placeholders
 async function getActiveVehicles(page) {
   const active = [];
   for (const row of await page.$$(VEHICLE_ROW)) {
-    const plate = await row.$eval('td[data-content="Registration"]', el => el.textContent.trim()).catch(() => "");
-    if (plate && await row.$(ACTIVE_ICON)) active.push(plate.replace(/\s/g, "").toUpperCase());
+    if (!await row.$(ACTIVE_ICON)) continue;
+    const details = {};
+    for (const cell of await row.$$('td[data-content]')) {
+      const key = await cell.getAttribute("data-content");
+      const value = ((await cell.innerText().catch(() => "")) || "").replace(/\s+/g, " ").trim();
+      if (key && value && value !== "N/A" && await cell.isVisible()) details[key] = value;
+    }
+    if (details["Registration"]) {
+      details["Registration"] = details["Registration"].replace(/\s/g, "").toUpperCase();
+      active.push(details);
+    }
   }
   return active;
 }
@@ -118,7 +128,7 @@ try {
       .catch(() => { throw new Error(`Permit page did not load for ${details.permitNumber || `row ${i + 1}`}`); });
     const vehicles = await getActiveVehicles(page);
     permits.push({ ...details, vehicles });
-    console.log(`Permit ${details.permitNumber}: active vehicles = ${vehicles.join(", ") || "none"}`);
+    console.log(`Permit ${details.permitNumber}: active vehicles = ${vehicles.map(v => v.Registration).join(", ") || "none"}`);
   }
 
   if (!permits.length) throw new Error("No valid permits found (no visible car glyph)");

@@ -16,6 +16,8 @@
   .plate { display: inline-block; font-family: ui-monospace, monospace; font-weight: 700;
            background: #1e3a8a; color: #fff; border-radius: 6px; padding: 6px 10px; margin: 3px 6px 3px 0; letter-spacing: 1px; }
   .badge { display: inline-block; font-size: 0.72rem; font-weight: 600; border-radius: 999px; padding: 3px 10px; background: #dcfce7; color: #15803d; }
+  .vehicle { margin: 6px 0; }
+  .vehicle .meta { margin: 4px 0; }
 </style>
 </head>
 <body>
@@ -26,9 +28,14 @@ const dmy = s => { const [d, m, y] = s.split("/"); return new Date(+y, m - 1, +d
 const today = new Date(); today.setHours(0, 0, 0, 0);
 const fmt = iso => new Date(iso).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/London" });
 
+const vehicleDetails = v => Object.entries(v)
+  .filter(([k]) => k !== "Registration")
+  .map(([k, val]) => `${k}: ${val}`)
+  .join(" · ");
+
 fetch("data.json").then(r => r.json()).then(({ updatedAt, permits }) => {
   const active = permits.filter(p => dmy(p.validUntil) >= today);
-  const plates = [...new Set(active.flatMap(p => p.vehicles))].sort();
+  const plates = [...new Set(active.flatMap(p => p.vehicles.map(v => v.Registration)))].sort();
   let html = `<h1>Active Vehicles</h1>
     <p class="sub">Newcastle City Centre permits &middot; auto-updated</p>
     <div class="card"><h2>Currently active (${plates.length})</h2>
@@ -37,7 +44,7 @@ fetch("data.json").then(r => r.json()).then(({ updatedAt, permits }) => {
   for (const p of active) html += `<div class="card">
     <h2>${p.permitType} <span class="badge">Active</span></h2>
     <p class="meta">Permit ${p.permitNumber} &middot; ${p.location} &middot; valid until ${p.validUntil}</p>
-    <div>${p.vehicles.map(v => `<span class="plate">${v}</span>`).join("")}</div></div>`;
+    ${p.vehicles.map(v => `<div class="vehicle"><span class="plate">${v.Registration}</span>${vehicleDetails(v) ? `<p class="meta">${vehicleDetails(v)}</p>` : ""}</div>`).join("")}</div>`;
   if (!active.length) html += `<div class="card"><p class="meta">No active permits right now.</p></div>`;
   document.getElementById("app").innerHTML = html;
 });
