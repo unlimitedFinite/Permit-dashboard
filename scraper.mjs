@@ -47,20 +47,25 @@ try {
   const page = await browser.newPage();
   await page.goto(BASE, { waitUntil: "networkidle" });
 
-  // Login form: adjust selectors if the first run fails (see First run checklist)
-  await page.fill('input[name*="user" i], input[type="email"], input[type="text"]', user);
-  await page.fill('input[type="password"]', pass);
-  await page.click('input[type="submit"], button[type="submit"]');
-  await page.waitForLoadState("networkidle");
+  try {
+    // Login form: adjust selectors if needed (check debug-page.txt)
+    await page.fill('input[name*="user" i], input[type="email"], input[type="text"]', user);
+    await page.fill('input[type="password"]', pass);
+    await page.click('input[type="submit"], button[type="submit"]');
+    await page.waitForLoadState("networkidle");
 
-  // Open "My permits"
-  await page.click('text=My permits');
-  await page.waitForLoadState("networkidle");
+    // Open "My permits"
+    await page.click('text=My permits');
+    await page.waitForLoadState("networkidle");
+  } catch (e) {
+    console.error("Navigation failed:", e.message);
+  } finally {
+    // Always saved, whatever happened: appears as run artifacts in the Actions tab
+    fs.writeFileSync("debug-page.txt", await page.evaluate(() => document.body.innerText));
+    await page.screenshot({ path: "debug-page.png", fullPage: true });
+  }
 
   const text = await page.evaluate(() => document.body.innerText);
-  fs.writeFileSync("debug-page.txt", text);          // helps tune the parser
-  await page.screenshot({ path: "debug-page.png", fullPage: true });
-
   const permits = parsePermitsText(text);
   if (!permits.length) { console.error("No permits parsed - check debug-page.txt"); process.exit(1); }
 
