@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T22:53:23.725Z",
+  "updatedAt": "2026-12-19T23:02:19.697Z",
   "permits": [
     {
       "permitNumber": "NUONPC1739",
@@ -9,7 +9,12 @@
       "validUntil": "08/05/2027",
       "status": "Valid until 08/05/2027",
       "vehicles": [
-        "NA73VTX"
+        {
+          "Registration": "NA73VTX",
+          "Colour": "Silver",
+          "Make": "Nissan",
+          "Model": "Leaf"
+        }
       ]
     },
     {
@@ -20,7 +25,12 @@
       "validUntil": "15/04/2027",
       "status": "Valid until 15/04/2027",
       "vehicles": [
-        "NG17HKN"
+        {
+          "Registration": "NG17HKN",
+          "Colour": "Yellow",
+          "Make": "Jeep",
+          "Model": "Renegade"
+        }
       ]
     }
   ]
