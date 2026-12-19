@@ -1,45 +1,48 @@
 // Scrapes permits.paysmarti.co.uk and writes data.json
 // Run: node scraper.mjs  (requires PORTAL_USERNAME and PORTAL_PASSWORD env vars)
+//
+// Validity rules, from the portal's AngularJS markup:
+// - On "My permits", only permits showing the car glyph are valid.
+// - On a permit page, the active vehicle is the row containing the green
+//   "Active" icon-holder with the glyphicon-check icon.
 import { chromium } from "playwright";
 import fs from "fs";
 
-const BASE = "https://permits.paysmarti.co.uk/acct/newcastlecc/";
+const BASE = process.env.BASE_URL || "https://permits.paysmarti.co.uk/acct/newcastlecc/";
 const user = process.env.PORTAL_USERNAME;
 const pass = process.env.PORTAL_PASSWORD;
 if (!user || !pass) { console.error("Set PORTAL_USERNAME and PORTAL_PASSWORD"); process.exit(1); }
 
-function parsePermitsText(text) {
-  // Same parser as the manual tool: splits the My permits page into permit blocks
-  const permits = [];
-  const blocks = text.split(/(?=Permit type)/i).filter(b => /Permit number/i.test(b));
-  for (const block of blocks) {
-    const lines = block.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-    const find = (label) => {
-      const i = lines.findIndex(l => l.toLowerCase().startsWith(label.toLowerCase()));
-      if (i < 0) return "";
-      const same = lines[i].slice(label.length).replace(/^[:\s]+/, "");
-      return same || lines[i + 1] || "";
-    };
-    const vi = lines.findIndex(l => l.toLowerCase() === "vehicles");
-    const stop = ["permit number", "application date", "valid until"];
-    const vehicles = [];
-    if (vi >= 0) for (let i = vi + 1; i < lines.length; i++) {
-      if (stop.includes(lines[i].toLowerCase())) break;
-      const v = lines[i].replace(/\s/g, "").toUpperCase();
-      if (/^[A-Z]{2}\d{2}[A-Z]{3}$/.test(v)) vehicles.push(v);
-    }
-    const validUntil = (find("Valid until") || "").match(/(\d{2}\/\d{2}\/\d{4})/)?.[1] || "";
-    const permitNumber = find("Permit number");
-    if (permitNumber && vehicles.length) permits.push({
-      permitNumber,
-      permitType: find("Permit type"),
-      location: find("Location"),
-      applicationDate: find("Application date"),
-      validUntil,            // dd/mm/yyyy
-      vehicles,
-    });
+const CAR_GLYPH = "span.glyphicons-car, span.glyphicon-car";
+const VEHICLE_ROW = 'tr[ng-repeat="vehicle in details.vehicles"]';
+const ACTIVE_ICON = 'div.icon-holder.green[title="Active"][aria-hidden="false"] span.glyphicon-check';
+
+function parsePermitDetails(text) {
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const find = (label) => {
+    const i = lines.findIndex(l => l.toLowerCase().startsWith(label.toLowerCase()));
+    if (i < 0) return "";
+    const same = lines[i].slice(label.length).replace(/^[:\s]+/, "");
+    return same || lines[i + 1] || "";
+  };
+  const validUntil = (find("Valid until") || "").match(/(\d{2}\/\d{2}\/\d{4})/)?.[1] || "";
+  return {
+    permitNumber: find("Permit number"),
+    permitType: find("Permit type"),
+    location: find("Location"),
+    applicationDate: find("Application date"),
+    validUntil,            // dd/mm/yyyy
+  };
+}
+
+// Registrations of the vehicles marked Active on a permit page
+async function getActiveVehicles(page) {
+  const active = [];
+  for (const row of await page.$$(VEHICLE_ROW)) {
+    const plate = await row.$eval('td[data-content="Registration"]', el => el.textContent.trim()).catch(() => "");
+    if (plate && await row.$(ACTIVE_ICON)) active.push(plate.replace(/\s/g, "").toUpperCase());
   }
-  return permits;
+  return active;
 }
 
 const browser = await chromium.launch();
@@ -47,26 +50,35 @@ try {
   const page = await browser.newPage();
   await page.goto(BASE, { waitUntil: "networkidle" });
 
-  try {
-    // Login form: adjust selectors if needed (check debug-page.txt)
-    await page.fill('input[name*="user" i], input[type="email"], input[type="text"]', user);
-    await page.fill('input[type="password"]', pass);
-    await page.click('input[type="submit"], button[type="submit"]');
+  await page.fill('input[name*="user" i], input[type="email"], input[type="text"]', user);
+  await page.fill('input[type="password"]', pass);
+  await page.click('input[type="submit"], button[type="submit"]');
+  await page.waitForLoadState("networkidle");
+
+  // Open "My permits" and remember the list URL to return to between permits
+  await page.click('text=My permits');
+  await page.waitForLoadState("networkidle");
+  const listUrl = page.url();
+
+  // Always saved: appears as a run artifact in the Actions tab
+  fs.writeFileSync("debug-page.txt", await page.evaluate(() => document.body.innerText));
+  await page.screenshot({ path: "debug-page.png", fullPage: true });
+
+  const glyphCount = await page.locator(CAR_GLYPH).count();
+  if (!glyphCount) { console.error("No valid permits found - check debug-page.txt"); process.exit(1); }
+  console.log(`Found ${glyphCount} valid permit(s)`);
+
+  const permits = [];
+  for (let i = 0; i < glyphCount; i++) {
+    await page.goto(listUrl, { waitUntil: "networkidle" });
+    await page.locator(CAR_GLYPH).nth(i).click();
     await page.waitForLoadState("networkidle");
-
-    // Open "My permits"
-    // after login, on the account home page
-    await page.click('a:has(h1:text("My permits"))');
-    // or, simpler if the text is unique:
-    // await page.click('text=My permits');
-    
-    // Angular renders asynchronously, so wait for actual permit content,
-    // not just a load event
-    await page.waitForSelector('.permit-list, table, [ng-repeat]', { timeout: 20000 });
-
-  const text = await page.evaluate(() => document.body.innerText);
-  const permits = parsePermitsText(text);
-  if (!permits.length) { console.error("No permits parsed - check debug-page.txt"); process.exit(1); }
+    await page.waitForSelector(VEHICLE_ROW, { timeout: 15000 }).catch(() => {});
+    const details = parsePermitDetails(await page.evaluate(() => document.body.innerText));
+    const vehicles = await getActiveVehicles(page);
+    permits.push({ ...details, vehicles });
+    console.log(`Permit ${details.permitNumber || `#${i}`}: active vehicles = ${vehicles.join(", ") || "none"}`);
+  }
 
   fs.writeFileSync("data.json", JSON.stringify({
     updatedAt: new Date().toISOString(),
