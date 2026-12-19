@@ -19,6 +19,11 @@ const ACTIVE_ICON = 'div.icon-holder.green[title="Active"][aria-hidden="false"] 
 // <a href="" ng-click="navigateToPath('/MyPermits', false, true)"> ... My permits ...</a>
 const MY_PERMITS_TILE = 'a[ng-click*="/MyPermits"]';
 
+// The list shell shows the "Permit number" column header before any data
+// arrives, so wait for the grid's item count ("Total items : N") instead.
+// Note: regexes below are inlined because evaluate/waitForFunction run in the page.
+const networkErrors = [];
+
 function parsePermitDetails(text) {
   const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   const find = (label) => {
@@ -47,29 +52,33 @@ async function getActiveVehicles(page) {
   return active;
 }
 
-// Page text, all links and a screenshot: uploaded as a workflow artifact on failure
+// Page text, all links, network errors and a screenshot: uploaded as a workflow artifact
 async function saveDebug(page) {
   const text = await page.evaluate(() => document.body.innerText).catch(() => "");
   const links = await page.$$eval("a", as => as.map(a => `${a.textContent.trim()} -> ${a.href}`)).catch(() => []);
-  fs.writeFileSync("debug-page.txt", text + "\n\nLinks:\n" + links.join("\n"));
+  const debug = text + "\n\nLinks:\n" + links.join("\n")
+    + "\n\nNetwork errors:\n" + (networkErrors.join("\n") || "none");
+  fs.writeFileSync("debug-page.txt", debug);
   await page.screenshot({ path: "debug-page.png", fullPage: true }).catch(() => {});
 }
 
 const isListLoaded = (page) =>
-  page.evaluate(() => /permit number/i.test(document.body.innerText)).catch(() => false);
+  page.evaluate(() => /total items[\s:]*\d+/i.test(document.body.innerText)).catch(() => false);
 
-// Open "My permits" via its home-page tile and wait for the list to render
+// Open "My permits" via its home-page tile and wait for the list data to arrive
 async function openPermitsList(page) {
   if (await isListLoaded(page)) return;
   const tile = page.locator(MY_PERMITS_TILE);
   if (await tile.count()) await tile.first().click();
   else await page.click("text=My permits");
-  await page.waitForFunction(() => /permit number/i.test(document.body.innerText), null, { timeout: 15000 })
-    .catch(() => { throw new Error("My permits page did not load"); });
+  await page.waitForFunction(() => /total items[\s:]*\d+/i.test(document.body.innerText), null, { timeout: 30000 })
+    .catch(() => { throw new Error("My permits list data did not load"); });
 }
 
 const browser = await chromium.launch();
 const page = await browser.newPage();
+page.on("requestfailed", req => networkErrors.push(`FAILED ${req.url()} ${req.failure()?.errorText || ""}`));
+page.on("response", res => { if (res.status() >= 400) networkErrors.push(`${res.status()} ${res.url()}`); });
 try {
   await page.goto(BASE, { waitUntil: "networkidle" });
 
@@ -95,7 +104,7 @@ try {
     }
     await page.locator(CAR_GLYPH).nth(i).click();
     await page.waitForLoadState("networkidle").catch(() => {});
-    await page.waitForSelector(VEHICLE_ROW, { timeout: 15000 })
+    await page.waitForSelector(VEHICLE_ROW, { timeout: 30000 })
       .catch(() => { throw new Error(`Permit page did not load for permit #${i + 1}`); });
     const details = parsePermitDetails(await page.evaluate(() => document.body.innerText));
     const vehicles = await getActiveVehicles(page);
