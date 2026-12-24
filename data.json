@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T20:27:17.096Z",
+  "updatedAt": "2026-12-24T14:38:52.085Z",
   "permits": [
     {
       "permitNumber": "NUONPC1739",
@@ -10,10 +10,10 @@
       "status": "Valid until 08/05/2027",
       "vehicles": [
         {
-          "Registration": "DT26FSX",
-          "Colour": "Green",
-          "Make": "Chery",
-          "Model": "Tiggo 8"
+          "Registration": "NG17HKN",
+          "Colour": "Yellow",
+          "Make": "Jeep",
+          "Model": "Renegade"
         }
       ]
     },
@@ -26,10 +26,10 @@
       "status": "Valid until 15/04/2027",
       "vehicles": [
         {
-          "Registration": "NG17HKN",
-          "Colour": "Yellow",
-          "Make": "Jeep",
-          "Model": "Renegade"
+          "Registration": "NX74XJT",
+          "Colour": "Grey",
+          "Make": "Citroen",
+          "Model": "C4"
         }
       ]
     }
