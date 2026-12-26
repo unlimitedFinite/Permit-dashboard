@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T13:57:47.374Z",
+  "updatedAt": "2026-12-26T18:41:10.143Z",
   "permits": [
     {
       "permitNumber": "NUONPC1739",
@@ -10,10 +10,10 @@
       "status": "Valid until 08/05/2027",
       "vehicles": [
         {
-          "Registration": "DT26FSX",
-          "Colour": "Green",
-          "Make": "Chery",
-          "Model": "Tiggo 8"
+          "Registration": "OV71WLO",
+          "Colour": "White",
+          "Make": "Hyundai",
+          "Model": "Ioniq"
         }
       ]
     },
