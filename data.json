@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T18:41:10.143Z",
+  "updatedAt": "2026-12-27T14:13:52.528Z",
   "permits": [
     {
       "permitNumber": "NUONPC1739",
@@ -10,10 +10,10 @@
       "status": "Valid until 08/05/2027",
       "vehicles": [
         {
-          "Registration": "OV71WLO",
-          "Colour": "White",
-          "Make": "Hyundai",
-          "Model": "Ioniq"
+          "Registration": "NA73VTX",
+          "Colour": "Silver",
+          "Make": "Nissan",
+          "Model": "Leaf"
         }
       ]
     },
@@ -26,10 +26,10 @@
       "status": "Valid until 15/04/2027",
       "vehicles": [
         {
-          "Registration": "LP25JFY",
-          "Colour": "Grey",
-          "Make": "Nissan",
-          "Model": "Quasqhai"
+          "Registration": "NG17HKN",
+          "Colour": "Yellow",
+          "Make": "Jeep",
+          "Model": "Renegade"
         }
       ]
     }
