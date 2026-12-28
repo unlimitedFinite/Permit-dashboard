@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T19:25:39.580Z",
+  "updatedAt": "2026-12-28T17:30:24.359Z",
   "permits": [
     {
       "permitNumber": "NUONPC1739",
@@ -26,10 +26,10 @@
       "status": "Valid until 15/04/2027",
       "vehicles": [
         {
-          "Registration": "NG17HKN",
-          "Colour": "Yellow",
-          "Make": "Jeep",
-          "Model": "Renegade"
+          "Registration": "FP63DMX",
+          "Colour": "White",
+          "Make": "Ford",
+          "Model": "Fiesta"
         }
       ]
     }
