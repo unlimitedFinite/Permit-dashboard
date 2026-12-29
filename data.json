@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T01:29:11.156Z",
+  "updatedAt": "2026-12-29T15:37:52.769Z",
   "permits": [
     {
       "permitNumber": "NUONPC1739",
@@ -10,10 +10,10 @@
       "status": "Valid until 08/05/2027",
       "vehicles": [
         {
-          "Registration": "NA73VTX",
-          "Colour": "Silver",
-          "Make": "Nissan",
-          "Model": "Leaf"
+          "Registration": "DT26FSX",
+          "Colour": "Green",
+          "Make": "Chery",
+          "Model": "Tiggo 8"
         }
       ]
     },
